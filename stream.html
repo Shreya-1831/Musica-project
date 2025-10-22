@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stream Show - Musica</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/chat.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700&display=swap">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+  <style>
+    .stream-container {
+      position: relative;
+      width: 100%;
+      height: calc(100vh - 200px);
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    #localVideo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .stream-controls {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 20px;
+      padding: 15px;
+      background: rgba(0, 0, 0, 0.5);
+      border-radius: 50px;
+      z-index: 100;
+    }
+
+    .control-btn {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: none;
+      background: var(--white);
+      color: var(--primary-color);
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .control-btn:hover {
+      background: var(--primary-color);
+      color: var(--white);
+    }
+
+    .control-btn.active {
+      background: var(--primary-color);
+      color: var(--white);
+    }
+
+    .control-btn.end-stream {
+      background: #dc3545;
+      color: var(--white);
+    }
+
+    .comments-section {
+      position: fixed;
+      top: 80px;
+      right: -400px;
+      width: 400px;
+      height: calc(100vh - 200px);
+      background: var(--white);
+      border-radius: 12px 0 0 12px;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+      z-index: 1000;
+    }
+
+    .comments-section.show {
+      right: 0;
+    }
+
+    .comments-toggle {
+      position: absolute;
+      left: -40px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--white);
+      border: none;
+      border-radius: 8px 0 0 8px;
+      padding: 10px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+    }
+
+    .comments-container {
+      height: calc(100% - 120px);
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    .comment {
+      background: var(--background-color);
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+
+    .comment-input {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 20px;
+      background: var(--white);
+      border-top: 1px solid rgba(0, 0, 0, 0.1);
+    }
+
+    .stream-info {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      color: var(--white);
+      z-index: 100;
+    }
+
+    .viewer-count {
+      background: rgba(0, 0, 0, 0.5);
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body class="dashboard-page">
+  <div class="dashboard-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a href="#" class="sidebar-brand">
+          <span class="music-icon">♪</span> Musica
+        </a>
+        <button class="toggle-sidebar">
+          <i class="bi bi-chevron-left"></i>
+        </button>
+      </div>
+      <nav class="sidebar-nav">
+        <ul class="nav flex-column">
+          <li class="nav-item">
+            <a href="dashboard.html" class="nav-link">
+              <span class="nav-icon">
+                <i class="bi bi-grid-1x2-fill"></i>
+              </span>
+              <span>Dashboard</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="playlists.html" class="nav-link">
+              <span class="nav-icon">
+                <i class="bi bi-music-note-list"></i>
+              </span>
+              <span>Playlists</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#" class="nav-link">
+              <span class="nav-icon">
+                <i class="bi bi-plus-circle"></i>
+              </span>
+              <span>Create Playlist</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="upload.html" class="nav-link">
+              <span class="nav-icon">
+                <i class="bi bi-cloud-upload"></i>
+              </span>
+              <span>Upload</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="collab.html" class="nav-link active">
+              <span class="nav-icon">
+                <i class="bi bi-people"></i>
+              </span>
+              <span>Online Collab</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#" class="nav-link">
+              <span class="nav-icon">
+                <i class="bi bi-chat"></i>
+              </span>
+              <span>Chat</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/profile.html" class="nav-link">
+              <span class="nav-icon">
+                <i class="bi bi-person"></i>
+              </span>
+              <span>User Profile</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#" class="nav-link">
+              <span class="nav-icon">
+                <i class="bi bi-gear"></i>
+              </span>
+              <span>Settings</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+      <div class="sidebar-footer">
+        <button id="dashboardSignOutBtn" class="btn btn-outline-danger w-100">
+          <span class="nav-icon">
+            <i class="bi bi-box-arrow-right"></i>
+          </span>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header class="content-header">
+        <h2 class="mb-0">Live Stream</h2>
+        <div class="user-menu">
+          <span class="notification-badge">3</span>
+          <i class="bi bi-bell" style="font-size: 1.2rem; color: var(--text-light);"></i>
+          <img src="https://images.pexels.com/photos/1105666/pexels-photo-1105666.jpeg" alt="User" class="user-avatar">
+        </div>
+      </header>
+
+      <section class="content-body">
+        <div class="stream-container">
+          <div class="stream-info">
+            <span class="viewer-count">
+              <i class="bi bi-eye me-2"></i>
+              <span id="viewerCount">0</span> viewers
+            </span>
+          </div>
+          <video id="localVideo" autoplay muted playsinline></video>
+          <div class="stream-controls">
+            <button class="control-btn active" id="toggleVideo">
+              <i class="bi bi-camera-video-fill"></i>
+            </button>
+            <button class="control-btn active" id="toggleAudio">
+              <i class="bi bi-mic-fill"></i>
+            </button>
+            <button class="control-btn end-stream" id="endStream">
+              <i class="bi bi-x-lg"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Comments Section -->
+      <div class="comments-section">
+        <button class="comments-toggle">
+          <i class="bi bi-chat-left-text"></i>
+        </button>
+        <div class="comments-container">
+          <!-- Comments will be added here dynamically -->
+        </div>
+        <div class="comment-input">
+          <form id="commentForm" class="d-flex gap-2">
+            <input type="text" class="form-control" placeholder="Write a comment..." required>
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-send"></i>
+            </button>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="module" src="js/stream.js"></script>
+</body>
+</html>
